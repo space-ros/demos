@@ -19,7 +19,7 @@ coordinate:
 ```
 { "id":          "KeepRoverInCheck",
   "formula":     "abs input_signal <= 2.5",
-  "description": "The rover stays near the starting point"
+  "description": "Odometry X is in the closed interval [-2.5, 2.5]"
 }
 ```
 
@@ -34,6 +34,10 @@ To compile everything, run, from this specific demo's directory:
 ```sh
 ./build.sh
 ```
+
+The build tests the generated monitor before exporting it. It feeds synthetic
+X values at and immediately on either side of both limits, including repeated
+violations and a return to the boundary. This test needs no running ROS nodes.
 
 ## Execution
 
@@ -106,8 +110,7 @@ printing messages like the following:
 2026-09-03 13:34:29 ---
 ```
 
-Each of those indicates a violation has occurred, meaning that the rover has
-left the "safe" zone. If you turn the rover around to get closer to the
-starting point (where the absolute value of the X coordinate becomes less than
-2.5), the messages will stop, and will resume if the rover distances itself
-from the starting point again.
+For finite inputs, each sample with X outside `[-2.5, 2.5]` triggers a
+violation. Messages stop when X returns to the interval, including either
+endpoint. The monitor checks the X coordinate in the odometry frame. It does
+not measure distance from the starting point or check Y or Z.
