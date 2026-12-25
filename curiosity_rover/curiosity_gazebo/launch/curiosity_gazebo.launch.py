@@ -218,6 +218,21 @@ def generate_launch_description():
         output="screen",
     )
 
+    # The suspension arms are held at the commanded angles by a PID on the joint
+    # efforts. wheel_tree_position_controller writes to the references of this
+    # controller, so it has to be active first.
+    load_suspension_pid_controller = ExecuteProcess(
+        cmd=[
+            "ros2",
+            "control",
+            "load_controller",
+            "--set-state",
+            "active",
+            "wheel_tree_pid_controller",
+        ],
+        output="screen",
+    )
+
     return LaunchDescription(
         [
             env_gz_plugin,
@@ -249,8 +264,14 @@ def generate_launch_description():
                         load_mast_joint_traj_controller,
                         load_wheel_joint_traj_controller,
                         load_steer_joint_traj_controller,
-                        load_suspension_joint_traj_controller,
+                        load_suspension_pid_controller,
                     ],
+                )
+            ),
+            RegisterEventHandler(
+                OnProcessExit(
+                    target_action=load_suspension_pid_controller,
+                    on_exit=[load_suspension_joint_traj_controller],
                 )
             ),
         ]

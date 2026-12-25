@@ -15,7 +15,10 @@ controller_manager:
       type: joint_trajectory_controller/JointTrajectoryController
 
     wheel_tree_position_controller:
-      type: effort_controllers/JointGroupEffortController
+      type: position_controllers/JointGroupPositionController
+
+    wheel_tree_pid_controller:
+      type: pid_controller/PidController
 
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
@@ -77,40 +80,41 @@ steer_position_controller:
 
 wheel_tree_position_controller:
   ros__parameters:
+    # Forwards the commanded suspension arm angles (rad) to the references of
+    # wheel_tree_pid_controller, which turns them into joint efforts.
     joints:
+      - wheel_tree_pid_controller/suspension_arm_F_L_joint
+      - wheel_tree_pid_controller/suspension_arm_B_L_joint
+      - wheel_tree_pid_controller/suspension_arm_F_R_joint
+      - wheel_tree_pid_controller/suspension_arm_B_R_joint
+
+wheel_tree_pid_controller:
+  ros__parameters:
+    dof_names:
       - suspension_arm_F_L_joint
       - suspension_arm_B_L_joint
       - suspension_arm_F_R_joint
       - suspension_arm_B_R_joint
-    command_interfaces:
-      - effort
-    state_interfaces:
+    command_interface: effort
+    reference_and_state_interfaces:
       - position
-      - velocity
-      - effort
+    # A spring and damper on each arm, as in the controller this demo was
+    # written for, which did not use the integral gain. The arms carry the
+    # rover, so they rest away from the commanded angles.
     gains:
       suspension_arm_F_L_joint:
         p: 2200.0
-        i: 10.0
+        i: 0.0
         d: 10.0
       suspension_arm_B_L_joint:
         p: 4200.0
-        i: 10.0
+        i: 0.0
         d: 10.0
       suspension_arm_F_R_joint:
         p: 2200.0
-        i: 10.0
+        i: 0.0
         d: 10.0
       suspension_arm_B_R_joint:
         p: 4200.0
-        i: 10.0
+        i: 0.0
         d: 10.0
-    enable:
-      suspension_arm_F_L_joint:
-        status: 1
-      suspension_arm_B_L_joint:
-        status: 1
-      suspension_arm_F_R_joint:
-        status: 1
-      suspension_arm_B_R_joint:
-        status: 1
